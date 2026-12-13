@@ -2,6 +2,12 @@ name: Build Rafiq Al-Muslim APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -19,7 +25,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 17
 
       - name: Extract original project
         run: |
@@ -28,11 +34,11 @@ jobs:
           test -f source/rafiq-android/capacitor.config.json
           test -f source/rafiq-android/www/index.html
 
-      - name: Install Capacitor dependencies
+      - name: Install compatible Capacitor 6 dependencies
         working-directory: source/rafiq-android
         run: |
-          npm install @capacitor/core @capacitor/android @capacitor/geolocation
-          npm install --save-dev @capacitor/cli @capacitor/assets
+          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.2.1
+          npm install --save-dev --save-exact @capacitor/cli@6.2.1 @capacitor/assets@3.0.5
 
       - name: Add Android platform
         working-directory: source/rafiq-android
