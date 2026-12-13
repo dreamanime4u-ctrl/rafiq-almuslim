@@ -37,7 +37,7 @@ jobs:
       - name: Install compatible Capacitor 6 dependencies
         working-directory: source/rafiq-android
         run: |
-          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.2.1
+          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.1.0
           npm install --save-dev --save-exact @capacitor/cli@6.2.1 @capacitor/assets@3.0.5
 
       - name: Add Android platform
