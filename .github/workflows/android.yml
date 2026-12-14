@@ -29,8 +29,8 @@ jobs:
 
       - name: Extract original project
         run: |
-          test -f rafiq-android.zip
-          unzip -q rafiq-android.zip -d source
+          test -f rafiq-android (2).zip
+          unzip -q rafiq-android (2).zip -d source
           test -f source/rafiq-android/capacitor.config.json
           test -f source/rafiq-android/www/index.html
 
