@@ -43,12 +43,13 @@ replace_once("www/adhan.js",
     'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});',
     'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});\nif(!["adhan1","adhan2","adhan3"].includes(cfg.voice))cfg.voice="adhan1";')
 # Keep both licensed Adhan recordings selectable; do not collapse the choices to one.
+replace_once("www/adhan.js", '["adhan1","adhan2"]', '["adhan1","adhan2","adhan3"]')
 replace_once("www/enhance.js",
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>',
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>خط المصحف: Amiri Quran، The Amiri Project Authors، رخصة SIL OFL 1.1 (ملف الترخيص داخل التطبيق).<br>')
 replace_once("www/enhance.js",
     'الأحاديث: مجموعة fawazahmed0/hadith-api (رخصة Unlicense) · المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>',
-    'الأحاديث: الموسوعة الحديثية HadeethEnc.com، الإصدار 1؛ النصوص معروضة كما وردت دون تعديل.<br>الأذكار: حصن المسلم، سعيد بن علي بن وهف القحطاني؛ بيانات Abdellah Sellam (MIT).<br>الأذان 1: Beautiful adhan، أداء Adam-synagda، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 2: Adhan.ogg، Wikimedia Commons، ترخيص CC0 1.0.<br>المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>')
+    'الأحاديث: الموسوعة الحديثية HadeethEnc.com، الإصدار 1؛ النصوص معروضة كما وردت دون تعديل.<br>الأذكار: حصن المسلم، سعيد بن علي بن وهف القحطاني؛ بيانات Abdellah Sellam (MIT).<br>الأذان 1: Beautiful adhan، أداء Adam-synagda، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 2: Adhan.ogg، أداء Aishatu98، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 3: Muslim calling to prayer.ogg، أداء Aishatu98، Wikimedia Commons، ترخيص CC0 1.0.<br>المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>')
 credits = root / "adhan-audio/CREDITS.txt"
 credits.write_text(
     "Beautiful adhan.ogg — recording by Adam-synagda, 29 April 2022. "
@@ -56,6 +57,7 @@ credits.write_text(
     "Licence: Creative Commons CC0 1.0 Universal. "
     "The audio is bundled unchanged as Android res/raw/adhan1.ogg.\n"
     "Adhan.ogg — recording by Aishatu98. Source: https://commons.wikimedia.org/wiki/File:Adhan.ogg Licence: Creative Commons CC0 1.0 Universal. Bundled unchanged as Android res/raw/adhan2.ogg.\n",
+    "Muslim calling to prayer.ogg — recording by Aishatu98. Source: https://commons.wikimedia.org/wiki/File:Muslim_calling_to_prayer.ogg Licence: Creative Commons CC0 1.0 Universal. Bundled unchanged as Android res/raw/adhan3.ogg.\\n",
     encoding="utf-8"
 )
 print("Native Adhan plugin integrated; source and licence credit prepared.")
