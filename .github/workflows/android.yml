@@ -39,6 +39,27 @@ jobs:
       - name: Apply reviewed Quran and tasbih improvements
         run: python patches/apply-phase1.py source/rafiq-android
 
+      - name: Download and verify Amiri Quran font
+        working-directory: source/rafiq-android
+        run: |
+          mkdir -p www/fonts
+          curl -fL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/aliftype/amiri/d3d0c5cb6fe7196cb4a58608fc5c8ecd2e6e80fa/fonts/AmiriQuran.ttf" -o www/fonts/amiri-quran.ttf
+          curl -fL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/aliftype/amiri/d3d0c5cb6fe7196cb4a58608fc5c8ecd2e6e80fa/OFL.txt" -o www/fonts/OFL.txt
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          checks = {
+              "www/fonts/amiri-quran.ttf": ("983f26f58d3ad36d8982f484bb0b0cf3823f6a16", 167976),
+              "www/fonts/OFL.txt": ("a6051797e5f1910347b586dc06d4c1130f00da28", 4389),
+          }
+          for name, (expected, expected_size) in checks.items():
+              raw = Path(name).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+              if len(raw) != expected_size or actual != expected:
+                  raise SystemExit(f"Font/license verification failed for {name}: size={len(raw)} blob={actual}")
+          print("Verified Amiri Quran font and SIL OFL 1.1 licence.")
+          PY
+
       - name: Download and verify HadeethEnc offline corpus
         working-directory: source/rafiq-android
         run: |
