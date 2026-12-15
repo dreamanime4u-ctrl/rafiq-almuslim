@@ -43,7 +43,6 @@ replace_once("www/adhan.js",
     'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});',
     'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});\nif(!["adhan1","adhan2"].includes(cfg.voice))cfg.voice="adhan1";')
 # Keep both licensed Adhan recordings selectable; do not collapse the choices to one.
-replace_once("www/adhan.js", '["adhan1"]', '["adhan1","adhan2"]')
 replace_once("www/enhance.js",
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>',
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>خط المصحف: Amiri Quran، The Amiri Project Authors، رخصة SIL OFL 1.1 (ملف الترخيص داخل التطبيق).<br>')
