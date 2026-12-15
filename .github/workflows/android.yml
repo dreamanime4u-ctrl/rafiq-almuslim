@@ -127,6 +127,9 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 "https://commons.wikimedia.org/wiki/Special:Redirect/file/Adhan.ogg" -o android/app/src/main/res/raw/adhan2.ogg
           test "$(stat -c%s android/app/src/main/res/raw/adhan2.ogg)" -gt 100000
           file android/app/src/main/res/raw/adhan2.ogg | grep -Eqi 'Ogg|Vorbis'
+          curl -fL --retry 3 --retry-delay 2 "https://upload.wikimedia.org/wikipedia/commons/2/2f/Muslim_calling_to_prayer.ogg" -o android/app/src/main/res/raw/adhan3.ogg
+          test "$(stat -c%s android/app/src/main/res/raw/adhan3.ogg)" -gt 700000
+          file android/app/src/main/res/raw/adhan3.ogg | grep -Eqi 'Ogg|Vorbis'
 
       - name: Check JavaScript syntax
         working-directory: source/rafiq-android/www
