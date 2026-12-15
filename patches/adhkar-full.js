@@ -6,6 +6,14 @@
   let selected = 0;
   let activeButton = null;
   let progress = {};
+  let navigationVersion = 0;
+  const originalGo = window.go;
+  if (typeof originalGo === "function") {
+    window.go = function () {
+      navigationVersion++;
+      return originalGo.apply(this, arguments);
+    };
+  }
   try { progress = JSON.parse(localStorage.getItem("hisnProgress") || "{}") || {}; } catch (e) {}
 
   const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
@@ -159,6 +167,7 @@
   }
 
   window.adhkar = async function () {
+    const requestVersion = navigationVersion;
     const main = $("#m");
     main.innerHTML = '<div class="card mut">جارٍ تحميل مكتبة الأذكار المحلية…</div>';
     try {
@@ -171,10 +180,13 @@
           Adhkar: Array.isArray(value.Adhkar) ? value.Adhkar : []
         }));
       }
+      if (requestVersion !== navigationVersion) return;
       selected = Math.min(selected, Math.max(0, categories.length - 1));
       renderShell();
     } catch (e) {
-      main.innerHTML = '<div class="card">تعذّر تحميل مكتبة حصن المسلم. أعد فتح التطبيق أو تحقق من ملفات النسخة.</div>';
+      if (requestVersion === navigationVersion) {
+        main.innerHTML = '<div class="card">تعذّر تحميل مكتبة حصن المسلم. أعد فتح التطبيق أو تحقق من ملفات النسخة.</div>';
+      }
     }
   };
 })();
