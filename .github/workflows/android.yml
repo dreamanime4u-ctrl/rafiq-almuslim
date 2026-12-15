@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - ".github/workflows/android.yml"
+      - "patches/**"
+      - "data/**"
 
 permissions:
   contents: read
