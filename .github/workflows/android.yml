@@ -101,7 +101,7 @@ jobs:
       - name: Install compatible Capacitor 6 dependencies
         working-directory: source/rafiq-android
         run: |
-          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.1.0
+          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.1.0 @capacitor/haptics@6.0.0
           npm install --save-dev --save-exact @capacitor/cli@6.2.1 @capacitor/assets@3.0.5
 
       - name: Add Android platform
@@ -121,6 +121,9 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg" -o android/app/src/main/res/raw/adhan1.ogg
           echo "a1fa4fd942401922c5c3301816384aae86956522  android/app/src/main/res/raw/adhan1.ogg" | sha1sum -c -
           test "$(stat -c%s android/app/src/main/res/raw/adhan1.ogg)" -eq 1229032
+          curl -fL --retry 3 --retry-delay 2 "https://commons.wikimedia.org/wiki/Special:Redirect/file/Adhan.ogg" -o android/app/src/main/res/raw/adhan2.ogg
+          test "$(stat -c%s android/app/src/main/res/raw/adhan2.ogg)" -gt 100000
+          file android/app/src/main/res/raw/adhan2.ogg | grep -Eqi 'Ogg|Vorbis'
 
       - name: Check JavaScript syntax
         working-directory: source/rafiq-android/www
