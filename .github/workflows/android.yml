@@ -111,6 +111,9 @@ jobs:
       - name: Integrate native Adhan plugin
         run: python patches/integrate-adhan.py source/rafiq-android
 
+      - name: Integrate native calibrated Qibla compass
+        run: python patches/integrate-qibla.py source/rafiq-android
+
       - name: Integrate native Arabic text-to-speech plugin
         run: python patches/integrate-tts.py source/rafiq-android
 
