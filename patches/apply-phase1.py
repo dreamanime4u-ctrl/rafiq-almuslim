@@ -26,6 +26,9 @@ replace_once("www/mushaf-enhance.js",
     ".n{color:#b8923a;font-size:.78em;margin:0 2px;white-space:nowrap}",
     ".n{color:#b8923a;font-size:1em;font-family:inherit;margin:0 2px;white-space:nowrap}")
 replace_once("www/mushaf-enhance.js",
+    "@font-face{font-family:'Amiri Quran';src:url(fonts/amiri-quran.woff2) format('woff2');font-display:swap}",
+    "@font-face{font-family:'Amiri Quran';src:url(fonts/amiri-quran.ttf) format('truetype');font-display:swap}")
+replace_once("www/mushaf-enhance.js",
     '''function fit(){const e=$$("#pg");if(!e||!e.querySelector(".v"))return;let lo=16,hi=34;
  for(let i=0;i<9;i++){const m=(lo+hi)/2;e.style.fontSize=m+"px";if(e.scrollHeight<=e.clientHeight+1)lo=m;else hi=m}
  e.style.fontSize=lo+"px";
