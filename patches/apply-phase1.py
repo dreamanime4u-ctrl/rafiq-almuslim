@@ -13,6 +13,9 @@ def replace_once(path, old, new):
     p.write_text(data.replace(old, new, 1), encoding="utf-8")
 
 replace_once("www/mushaf.html",
+    ".v{border-radius:6px;cursor:pointer}.v.on{background:rgba(184,146,58,.35)}",
+    ".v{border-radius:6px;cursor:pointer}.v.on{background:transparent;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:5px}")
+replace_once("www/mushaf.html",
     "#pg{flex:1;overflow:auto;padding:10px 14px;font-family:'Amiri Quran',serif;font-size:clamp(20px,5.4vw,30px);line-height:2.05;text-align:justify;text-align-last:center;touch-action:pan-y}",
     "#pg{flex:1;overflow:auto;padding:10px 14px;font-family:'Amiri Quran',serif;font-size:var(--quran-font-size,30px);line-height:2.05;text-align:justify;text-align-last:center;touch-action:pan-y}")
 replace_once("www/mushaf.html",
