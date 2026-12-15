@@ -41,7 +41,7 @@ subprocess.run([sys.executable, str(root / "native/patch_manifest.py"), str(mani
 # The build bundles one verified, freely redistributable CC0 adhan recording.
 replace_once("www/adhan.js",
     'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});',
-    'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});\nif(!["adhan1","adhan2"].includes(cfg.voice))cfg.voice="adhan1";')
+    'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});\nif(!["adhan1","adhan2","adhan3"].includes(cfg.voice))cfg.voice="adhan1";')
 # Keep both licensed Adhan recordings selectable; do not collapse the choices to one.
 replace_once("www/enhance.js",
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>',
