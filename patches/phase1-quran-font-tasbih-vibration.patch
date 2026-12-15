@@ -1,0 +1,68 @@
+--- a/www/mushaf.html
++++ b/www/mushaf.html
+@@ -15,7 +15,7 @@
+ #top select option{color:#000}
+ #top select{flex:1;min-width:0;font-size:14px!important;padding:6px 4px!important}
+ #top b{font-size:15px;white-space:nowrap}
+-#pg{flex:1;overflow:auto;padding:10px 14px;font-family:'Amiri Quran',serif;font-size:clamp(20px,5.4vw,30px);line-height:2.05;text-align:justify;text-align-last:center;touch-action:pan-y}
++#pg{flex:1;overflow:auto;padding:10px 14px;font-family:'Amiri Quran',serif;font-size:var(--quran-font-size,30px);line-height:2.05;text-align:justify;text-align-last:center;touch-action:pan-y}
+ .v{border-radius:6px;cursor:pointer}.v.on{background:rgba(184,146,58,.35)}
+ .sh{background:var(--ui);color:#fff;text-align:center;border-radius:8px;margin:6px 0;font:700 18px Cairo}
+ .bs{text-align:center;color:var(--gold)}
+@@ -33,6 +33,7 @@
+ </style></head><body>
+ <div id="top">
+ <div class="r"><button onclick="menu()">☰</button><b>رفيق المسلم</b><button id="pb" onclick="tog()">▶</button><select id="rc" onchange="rec=+this.value;LS('rec',rec);if(on)start(ai)"></select><button onclick="srch()">🔍</button><button onclick="shr()">⤴</button></div>
++<div class="r" id="fontControls"><span style="font-size:13px;white-space:nowrap">حجم خط القرآن</span><button type="button" onclick="window.changeQuranFont(-2)" aria-label="تصغير الخط">A−</button><b id="fontSizeLabel" style="min-width:42px;text-align:center">30</b><button type="button" onclick="window.changeQuranFont(2)" aria-label="تكبير الخط">A+</button><button type="button" onclick="window.resetQuranFont()">افتراضي</button></div>
+ 
+ </div>
+ <div id="pg"></div>
+--- a/www/mushaf-enhance.js
++++ b/www/mushaf-enhance.js
+@@ -5,18 +5,20 @@
+ @font-face{font-family:'Cairo';font-weight:400;src:url(fonts/cairo-400.woff2) format('woff2');font-display:swap}
+ @font-face{font-family:'Cairo';font-weight:700;src:url(fonts/cairo-700.woff2) format('woff2');font-display:swap}
+ #top.hide,#ft.hide{display:none}
+-#pg{padding:12px 18px 8px 14px;line-height:1.95;background-image:linear-gradient(90deg,rgba(70,45,10,.26),rgba(70,45,10,0) 28px);text-align:justify;text-align-last:justify}
++#pg{padding:12px 18px 8px 14px;line-height:1.95;background-image:linear-gradient(90deg,rgba(70,45,10,.26),rgba(70,45,10,0) 28px);text-align:justify;text-align-last:justify;font-family:'Amiri Quran',serif;font-size:var(--quran-font-size,30px)}
+ #pg .sh,#pg .bs{text-align-last:center}
+-.n{color:#b8923a;font-size:.78em;margin:0 2px;white-space:nowrap}
++.n{color:#b8923a;font-size:1em;font-family:inherit;margin:0 2px;white-space:nowrap}
+ .sh{background:linear-gradient(#f6e9c3,#e9d192);color:#4b3207;border:2px solid #b8923a;border-radius:8px}
+ #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:10px 16px;border-radius:12px;font:14px Cairo;z-index:60;max-width:88%;text-align:center}
+ </style>`);
+ const $$=s=>document.querySelector(s);
+-function fit(){const e=$$("#pg");if(!e||!e.querySelector(".v"))return;let lo=16,hi=34;
+- for(let i=0;i<9;i++){const m=(lo+hi)/2;e.style.fontSize=m+"px";if(e.scrollHeight<=e.clientHeight+1)lo=m;else hi=m}
+- e.style.fontSize=lo+"px";
+- /* صفحات قصيرة (الفاتحة، أول البقرة): توسيط بدل التمديد */
+- e.style.textAlignLast=(e.querySelector(".sh")||(D&&D.length<12))?"center":"justify"}
++let quranFontSize=LS("quranFontSize")||30;
++quranFontSize=Math.max(18,Math.min(42,Number(quranFontSize)||30));
++function applyFontSize(){const e=$$("#pg");if(e)e.style.setProperty("--quran-font-size",quranFontSize+"px");const l=$$("#fontSizeLabel");if(l)l.textContent=quranFontSize;}
++window.changeQuranFont=function(delta){quranFontSize=Math.max(18,Math.min(42,quranFontSize+delta));LS("quranFontSize",quranFontSize);applyFontSize()};
++window.resetQuranFont=function(){quranFontSize=30;LS("quranFontSize",quranFontSize);applyFontSize()};
++function fit(){applyFontSize();const e=$$("#pg");if(e)e.style.textAlignLast=(e.querySelector(".sh")||(D&&D.length<12))?"center":"justify"}
++
+ function toast(t){let x=$$("#toast");if(!x){x=document.createElement("div");x.id="toast";document.body.appendChild(x)}x.textContent=t;x.style.display="block";clearTimeout(x._t);x._t=setTimeout(()=>x.style.display="none",3500)}
+ const _show=show;
+ show=async function(){await _show();const e=$$("#pg");if(e&&e.querySelector(".v"))e.innerHTML=e.innerHTML.replace(/﴿([^﴾]+)﴾/g,'<span class="n">﴿$1﴾</span>');fit()};
+--- a/www/enhance.js
++++ b/www/enhance.js
+@@ -8,7 +8,9 @@
+ .tbw{position:relative;width:250px;height:250px;margin:12px auto}.tbw svg{position:absolute;inset:0}
+ .tbw button{position:absolute;left:30px;top:30px;width:190px;height:190px;margin:0}
+ </style>`);
+-window.buzz=function(ms){try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H){ms>60?H.vibrate({duration:ms}):H.impact({style:"LIGHT"})}else if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
++let buzzEnabled=true;try{const saved=localStorage.getItem("tasbihVibration");if(saved!==null)buzzEnabled=saved==="true"}catch(e){}
++window.buzz=function(ms){if(!buzzEnabled)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H){ms>60?H.vibrate({duration:ms}):H.impact({style:"LIGHT"})}else if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
++window.toggleTasbihVibration=function(){buzzEnabled=!buzzEnabled;try{localStorage.setItem("tasbihVibration",String(buzzEnabled))}catch(e){}more()};
+ const _more=more;
+ more=function(){_more();const b=document.getElementById("sb");if(!b)return;if(sub=="h")hadithUI(b);else if(sub=="b")qiblaUI(b);else if(sub=="t")tasbihUI(b);else if(sub=="s")srcUI(b)};
+ /* ---------- الأحاديث (بيانات مضمّنة وقت البناء) ---------- */
+@@ -54,7 +56,7 @@
+  <div class="tbw"><svg viewBox="-100 -100 200 200"><circle r="90" fill="none" stroke="var(--bd)" stroke-width="9"/><circle id="trg" r="90" fill="none" stroke="#B8923A" stroke-width="9" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-cnt/goal)}"/></svg>
+  <button class="tb" id="tc" onclick="tap()">${cnt}</button></div>
+  <div style="text-align:center" class="mut">الهدف ${goal} · الجولات المكتملة: <span id="rd">${rounds}</span></div>
+- <div style="text-align:center;margin-top:8px"><button class="btn o" onclick="cnt=0;rounds=0;more()">إعادة</button></div>`}
++ <div style="text-align:center;margin-top:8px"><button class="btn o" onclick="cnt=0;rounds=0;more()">إعادة</button> <button class="btn o" id="vibrationToggle" onclick="toggleTasbihVibration()">الاهتزاز: ${buzzEnabled?"مفعّل":"متوقف"}</button></div>`}
