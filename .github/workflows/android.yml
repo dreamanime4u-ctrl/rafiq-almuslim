@@ -52,7 +52,7 @@ jobs:
           }
           for name, expected in checks.items():
               raw = Path(name).read_bytes()
-              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
               if actual != expected:
                   raise SystemExit(f"Git blob verification failed for {name}: {actual}")
           corpus = json.loads(Path("www/data/hadeethenc-narrations.json").read_text(encoding="utf-8"))
