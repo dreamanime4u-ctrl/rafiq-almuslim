@@ -43,4 +43,15 @@ replace_once("www/enhance.js",
 replace_once("www/enhance.js",
     '<div style="text-align:center;margin-top:8px"><button class="btn o" onclick="cnt=0;rounds=0;more()">إعادة</button></div>' + tick + '}',
     '<div style="text-align:center;margin-top:8px"><button class="btn o" onclick="cnt=0;rounds=0;more()">إعادة</button> <button class="btn o" id="vibrationToggle" onclick="toggleTasbihVibration()">الاهتزاز: ${buzzEnabled?"مفعّل":"متوقف"}</button></div>' + tick + '}')
-print("Phase 1 patch applied.")
+# Bundle the full offline Hisn Al-Muslim text and its reader.
+import shutil
+data_dir = root / "www/data"
+data_dir.mkdir(parents=True, exist_ok=True)
+repo_root = Path(__file__).resolve().parent.parent
+shutil.copyfile(repo_root / "data/hisn-al-muslim.json", data_dir / "hisn-al-muslim.json")
+shutil.copyfile(repo_root / "data/HISN-DATA-LICENSE.md", data_dir / "HISN-DATA-LICENSE.md")
+shutil.copyfile(Path(__file__).with_name("adhkar-full.js"), root / "www/adhkar-full.js")
+replace_once("www/index.html",
+    '<script src="enhance.js"></script>',
+    '<script src="enhance.js"></script><script src="adhkar-full.js"></script>')
+print("Phase 1 and offline Hisn Al-Muslim data applied.")
