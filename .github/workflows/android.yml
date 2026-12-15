@@ -35,7 +35,7 @@ jobs:
           test -f source/rafiq-android/www/index.html
 
       - name: Apply reviewed Quran and tasbih improvements
-        run: patch -p1 -d source/rafiq-android < patches/phase1-quran-font-tasbih-vibration.patch
+        run: python patches/apply-phase1.py source/rafiq-android
 
       - name: Check JavaScript syntax
         working-directory: source/rafiq-android/www
