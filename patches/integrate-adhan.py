@@ -45,7 +45,7 @@ replace_once("www/adhan.js",
 replace_once("www/adhan.js", '["adhan1","adhan2"]', '["adhan1"]')
 replace_once("www/enhance.js",
     'الأحاديث: مجموعة fawazahmed0/hadith-api (رخصة Unlicense) · المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>',
-    'الأحاديث: مجموعة fawazahmed0/hadith-api (رخصة Unlicense) · المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>الأذان: Beautiful adhan، أداء Adam-synagda، Wikimedia Commons، ترخيص CC0 1.0.<br>')
+    'الأحاديث: الموسوعة الحديثية HadeethEnc.com، الإصدار 1؛ النصوص معروضة كما وردت دون تعديل.<br>الأذكار: حصن المسلم، سعيد بن علي بن وهف القحطاني؛ بيانات Abdellah Sellam (MIT).<br>الأذان: Beautiful adhan، أداء Adam-synagda، Wikimedia Commons، ترخيص CC0 1.0.<br>المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>')
 credits = root / "adhan-audio/CREDITS.txt"
 credits.write_text(
     "Beautiful adhan.ogg — recording by Adam-synagda, 29 April 2022. "
