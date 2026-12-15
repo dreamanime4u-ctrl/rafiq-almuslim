@@ -37,6 +37,27 @@ jobs:
       - name: Apply reviewed Quran and tasbih improvements
         run: python patches/apply-phase1.py source/rafiq-android
 
+      - name: Install compatible Capacitor 6 dependencies
+        working-directory: source/rafiq-android
+        run: |
+          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.1.0
+          npm install --save-dev --save-exact @capacitor/cli@6.2.1 @capacitor/assets@3.0.5
+
+      - name: Add Android platform
+        working-directory: source/rafiq-android
+        run: npx cap add android
+
+      - name: Integrate native Adhan plugin
+        run: python patches/integrate-adhan.py source/rafiq-android
+
+      - name: Download and verify CC0 Adhan recording
+        working-directory: source/rafiq-android
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          curl -fL --retry 3 --retry-delay 2 "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg" -o android/app/src/main/res/raw/adhan1.ogg
+          echo "a1fa4fd942401922c5c3301816384aae86956522  android/app/src/main/res/raw/adhan1.ogg" | sha1sum -c -
+          test "$(stat -c%s android/app/src/main/res/raw/adhan1.ogg)" -eq 1229032
+
       - name: Check JavaScript syntax
         working-directory: source/rafiq-android/www
         run: |
@@ -51,21 +72,6 @@ jobs:
           path: source/rafiq-android/
           if-no-files-found: error
           retention-days: 7
-
-      - name: Install compatible Capacitor 6 dependencies
-        working-directory: source/rafiq-android
-        run: |
-          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.1.0
-          npm install --save-dev --save-exact @capacitor/cli@6.2.1 @capacitor/assets@3.0.5
-
-      - name: Add Android platform
-        working-directory: source/rafiq-android
-        run: npx cap add android
-
-      - name: Add location permissions
-        working-directory: source/rafiq-android
-        run: |
-          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><application#' android/app/src/main/AndroidManifest.xml
 
       - name: Generate Android icons
         working-directory: source/rafiq-android
