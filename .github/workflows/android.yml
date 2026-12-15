@@ -34,6 +34,16 @@ jobs:
           test -f source/rafiq-android/capacitor.config.json
           test -f source/rafiq-android/www/index.html
 
+      - name: Apply reviewed Quran and tasbih improvements
+        run: patch -p1 -d source/rafiq-android < patches/phase1-quran-font-tasbih-vibration.patch
+
+      - name: Check JavaScript syntax
+        working-directory: source/rafiq-android/www
+        run: |
+          node --check enhance.js
+          node --check adhan.js
+          node --check mushaf-enhance.js
+
       - name: Export extracted source for review
         uses: actions/upload-artifact@v4
         with:
