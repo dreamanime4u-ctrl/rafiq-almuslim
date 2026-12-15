@@ -58,6 +58,7 @@ jobs:
               if len(raw) != expected_size or actual != expected:
                   raise SystemExit(f"Font/license verification failed for {name}: size={len(raw)} blob={actual}")
           print("Verified Amiri Quran font and SIL OFL 1.1 licence.")
+          PY
           python - <<'PY'
           from pathlib import Path
           p = Path("www/mushaf-enhance.js")
@@ -70,7 +71,6 @@ jobs:
               raise SystemExit("Amiri Quran CSS font path was not found")
           p.write_text(s, encoding="utf-8")
           assert "fonts/amiri-quran.ttf" in s
-          PY
           PY
 
       - name: Download and verify HadeethEnc offline corpus
