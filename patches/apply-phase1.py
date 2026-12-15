@@ -51,7 +51,11 @@ repo_root = Path(__file__).resolve().parent.parent
 shutil.copyfile(repo_root / "data/hisn-al-muslim.json", data_dir / "hisn-al-muslim.json")
 shutil.copyfile(repo_root / "data/HISN-DATA-LICENSE.md", data_dir / "HISN-DATA-LICENSE.md")
 shutil.copyfile(Path(__file__).with_name("adhkar-full.js"), root / "www/adhkar-full.js")
+shutil.copyfile(Path(__file__).with_name("hadith-full.js"), root / "www/hadith-full.js")
 replace_once("www/index.html",
     '<script src="enhance.js"></script>',
     '<script src="enhance.js"></script><script src="adhkar-full.js"></script>')
+replace_once("www/index.html",
+    '<script src="adhkar-full.js"></script>',
+    '<script src="adhkar-full.js"></script><script src="hadith-full.js"></script>')
 print("Phase 1 and offline Hisn Al-Muslim data applied.")
