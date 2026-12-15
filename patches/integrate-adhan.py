@@ -54,7 +54,8 @@ credits.write_text(
     "Beautiful adhan.ogg — recording by Adam-synagda, 29 April 2022. "
     "Source: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg "
     "Licence: Creative Commons CC0 1.0 Universal. "
-    "The audio is bundled unchanged as Android res/raw/adhan1.ogg.\n"\n    "Adhan.ogg — recording by Aishatu98. Source: https://commons.wikimedia.org/wiki/File:Adhan.ogg Licence: Creative Commons CC0 1.0 Universal. Bundled unchanged as Android res/raw/adhan2.ogg.\n",
+    "The audio is bundled unchanged as Android res/raw/adhan1.ogg.\n"
+    "Adhan.ogg — recording by Aishatu98. Source: https://commons.wikimedia.org/wiki/File:Adhan.ogg Licence: Creative Commons CC0 1.0 Universal. Bundled unchanged as Android res/raw/adhan2.ogg.\n",
     encoding="utf-8"
 )
 print("Native Adhan plugin integrated; source and licence credit prepared.")
