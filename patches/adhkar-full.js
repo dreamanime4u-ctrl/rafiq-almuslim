@@ -148,7 +148,7 @@
         <button class="btn o" id="hisnStop" type="button">⏹ إيقاف القراءة</button>
       </div>
       <div id="hisnItems"></div>
-      <div class="mut" style="padding:8px 4px;line-height:1.8">المصدر: كتاب حصن المسلم، سعيد بن علي بن وهف القحطاني. بيانات JSON: Abdellah Sellam، مستودع HisnElMuslim (MIT). يُعرض مرجع كل ذكر كما ورد في ملف المصدر.<br>حقوق الطبع محفوظة للمؤلف، ويسمح بإعادة الطبع والتوزيع مجاناً دون حذف أو إضافة أو تغيير، وفق بيان حقوق الكتاب.</div>`;
+      <div class="mut" style="padding:8px 4px;line-height:1.8">المصدر: كتاب حصن المسلم، سعيد بن علي بن وهف القحطاني. بيانات JSON: Abdellah Sellam، مستودع HisnElMuslim (MIT). يُعرض مرجع كل ذكر كما ورد في ملف المصدر.<br>حقوق الطبع محفوظة للمؤلف، ويجيز بيان الطبعة الأولى إعادة طبع الكتاب وتوزيعه مجاناً.</div>`;
     const select = $("#hisnCategory");
     select.innerHTML = categories.map((category, index) => `<option value="${index}">${esc(category.name)}</option>`).join("");
     select.value = String(selected);
