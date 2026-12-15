@@ -50,6 +50,9 @@ jobs:
       - name: Integrate native Adhan plugin
         run: python patches/integrate-adhan.py source/rafiq-android
 
+      - name: Integrate native Arabic text-to-speech plugin
+        run: python patches/integrate-tts.py source/rafiq-android
+
       - name: Download and verify CC0 Adhan recording
         working-directory: source/rafiq-android
         run: |
@@ -64,6 +67,7 @@ jobs:
           node --check enhance.js
           node --check adhan.js
           node --check mushaf-enhance.js
+          node --check adhkar-full.js
 
       - name: Export extracted source for review
         uses: actions/upload-artifact@v4
