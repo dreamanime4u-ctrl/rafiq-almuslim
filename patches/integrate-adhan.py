@@ -44,6 +44,9 @@ replace_once("www/adhan.js",
     'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});\nif(cfg.voice!=="adhan1")cfg.voice="adhan1";')
 replace_once("www/adhan.js", '["adhan1","adhan2"]', '["adhan1"]')
 replace_once("www/enhance.js",
+    'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>',
+    'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>خط المصحف: Amiri Quran، The Amiri Project Authors، رخصة SIL OFL 1.1 (ملف الترخيص داخل التطبيق).<br>')
+replace_once("www/enhance.js",
     'الأحاديث: مجموعة fawazahmed0/hadith-api (رخصة Unlicense) · المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>',
     'الأحاديث: الموسوعة الحديثية HadeethEnc.com، الإصدار 1؛ النصوص معروضة كما وردت دون تعديل.<br>الأذكار: حصن المسلم، سعيد بن علي بن وهف القحطاني؛ بيانات Abdellah Sellam (MIT).<br>الأذان: Beautiful adhan، أداء Adam-synagda، Wikimedia Commons، ترخيص CC0 1.0.<br>المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>')
 credits = root / "adhan-audio/CREDITS.txt"
