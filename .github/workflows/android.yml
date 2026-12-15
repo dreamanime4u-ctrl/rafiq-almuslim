@@ -34,6 +34,14 @@ jobs:
           test -f source/rafiq-android/capacitor.config.json
           test -f source/rafiq-android/www/index.html
 
+      - name: Export extracted source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: RafiqAlMuslim-source-review
+          path: source/rafiq-android/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Install compatible Capacitor 6 dependencies
         working-directory: source/rafiq-android
         run: |
