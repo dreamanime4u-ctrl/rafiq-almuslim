@@ -22,3 +22,6 @@ SOFTWARE.
 
 
 Dataset source: https://github.com/asellam/HisnElMuslim (hisn.json). The dataset author states the entries were transcribed from the printed book and compared against another copy. The app preserves each entry's Reference field and repetition count.
+
+
+Book redistribution notice: the printed edition of Hisn Al-Muslim states: "حقوق الطبع محفوظة للمؤلف إلا لمن أراد إعادة طبعه وتوزيعه مجاناً فله ذلك"، and the later edition states that free reprinting and distribution are permitted without deletion, addition, or alteration. The app displays the original text and the individual references without rewriting them. Source edition notice: https://d1.islamhouse.com/data/ps/ih_books/single/ps_hisn_almuslim.pdf
