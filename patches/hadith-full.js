@@ -113,8 +113,12 @@
     const host = $("#sb");
     if (!host) return;
     host.innerHTML = '<div class="card mut">جارٍ تحميل مكتبة الأحاديث المحلية…</div>';
-    loadCorpus().then(() => renderHadith(host)).catch(() => {
-      host.innerHTML = '<div class="card">تعذّر تحميل قاعدة الأحاديث المحلية. تحقق من ملفات النسخة.</div>';
+    loadCorpus().then(() => {
+      if (sub === "h" && $("#sb") === host) renderHadith(host);
+    }).catch(() => {
+      if (sub === "h" && $("#sb") === host) {
+        host.innerHTML = '<div class="card">تعذّر تحميل قاعدة الأحاديث المحلية. تحقق من ملفات النسخة.</div>';
+      }
     });
   };
 })();
