@@ -37,6 +37,31 @@ jobs:
       - name: Apply reviewed Quran and tasbih improvements
         run: python patches/apply-phase1.py source/rafiq-android
 
+      - name: Download and verify HadeethEnc offline corpus
+        working-directory: source/rafiq-android
+        run: |
+          mkdir -p www/data
+          curl -fL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/TheAbubakrAbu/Hadith-JSON-Engine/c27ddea9357022591c1a77bc4b2bd6b0587cd20b/db/hadeethenc/narrations.json" -o www/data/hadeethenc-narrations.json
+          curl -fL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/TheAbubakrAbu/Hadith-JSON-Engine/c27ddea9357022591c1a77bc4b2bd6b0587cd20b/db/hadeethenc/categories.json" -o www/data/hadeethenc-categories.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          checks = {
+              "www/data/hadeethenc-narrations.json": "0ac1a7d3252532c101375d50acbfe82854fcdb99",
+              "www/data/hadeethenc-categories.json": "bf5b0e71be8bb079d3e926f1aaa9556f1788df11",
+          }
+          for name, expected in checks.items():
+              raw = Path(name).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"Git blob verification failed for {name}: {actual}")
+          corpus = json.loads(Path("www/data/hadeethenc-narrations.json").read_text(encoding="utf-8"))
+          categories = json.loads(Path("www/data/hadeethenc-categories.json").read_text(encoding="utf-8"))
+          assert corpus["version"] == 1 and corpus["count"] == len(corpus["narrations"]) == 2328
+          assert categories["version"] == 1 and len(categories["tree"]) == 452
+          print("Verified 2,328 HadeethEnc narrations and 452 categories.")
+          PY
+
       - name: Install compatible Capacitor 6 dependencies
         working-directory: source/rafiq-android
         run: |
@@ -68,6 +93,7 @@ jobs:
           node --check adhan.js
           node --check mushaf-enhance.js
           node --check adhkar-full.js
+          node --check hadith-full.js
 
       - name: Export extracted source for review
         uses: actions/upload-artifact@v4
