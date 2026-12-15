@@ -1,6 +1,7 @@
 package __PKG__;
 
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -58,12 +59,28 @@ public class TextToSpeechPlugin extends Plugin {
     }
 
     engine.setSpeechRate(0.88f);
-    int result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dhikr-" + System.nanoTime());
-    if (result == TextToSpeech.ERROR) {
-      call.reject("تعذرت قراءة الذكر صوتياً");
-    } else {
-      call.resolve();
-    }
+    String utteranceId = "dhikr-" + System.nanoTime();
+    engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+      @Override
+      public void onStart(String id) {}
+
+      @Override
+      public void onDone(String id) {
+        if (utteranceId.equals(id)) call.resolve();
+      }
+
+      @Override
+      public void onError(String id) {
+        if (utteranceId.equals(id)) call.reject("تعذرت قراءة الذكر صوتياً");
+      }
+
+      @Override
+      public void onStop(String id, boolean interrupted) {
+        if (utteranceId.equals(id)) call.resolve();
+      }
+    });
+    int result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
+    if (result == TextToSpeech.ERROR) call.reject("تعذرت قراءة الذكر صوتياً");
   }
 
   @PluginMethod
