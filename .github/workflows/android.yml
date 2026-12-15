@@ -54,7 +54,7 @@ jobs:
           }
           for name, (expected, expected_size) in checks.items():
               raw = Path(name).read_bytes()
-              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
               if len(raw) != expected_size or actual != expected:
                   raise SystemExit(f"Font/license verification failed for {name}: size={len(raw)} blob={actual}")
           print("Verified Amiri Quran font and SIL OFL 1.1 licence.")
