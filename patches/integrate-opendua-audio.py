@@ -35,7 +35,7 @@ for entry in catalogue.get("entries", []):
                 filename = Path(recording.get("url", "")).name
                 matches = list(audio_root.rglob(filename))
                 if len(matches) == 1:
-                    files.append("data/opendua/" + filename)
+                    files.append("data/opendua/" + matches[0].relative_to(audio_root).as_posix())
             if key and files:
                 lookup.setdefault(key, []).append(files)
 
