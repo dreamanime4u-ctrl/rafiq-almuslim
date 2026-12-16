@@ -98,6 +98,24 @@ jobs:
           print("Verified 2,328 HadeethEnc narrations and 452 categories.")
           PY
 
+      - name: Download and verify OpenDua offline recitations (CC BY 4.0)
+        working-directory: source/rafiq-android
+        run: |
+          mkdir -p www/data/opendua
+          curl -fL --retry 3 --retry-delay 2 "https://opendua.org/v0.0.5/catalogue.json" -o www/data/opendua-catalogue.json
+          curl -fL --retry 3 --retry-delay 2 "https://audio.opendua.org/hisn/v0.0.3/opendua-audio-hisn-v0.0.3.zip" -o /tmp/opendua-audio.zip
+          unzip -q /tmp/opendua-audio.zip -d www/data/opendua
+          python patches/integrate-opendua-audio.py .
+          test -s www/data/opendua-audio-map.json
+          test "$(find www/data/opendua -type f -name '*.mp3' | wc -l)" -eq 249
+          cat > www/data/OPENDUA-AUDIO-CREDITS.txt <<'EOF'
+          Recitation by Muhammad Jumah for OpenDua.
+          OpenDua audio release v0.0.3 is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+          Licence: https://opendua.org/licence/audio
+          Source: https://opendua.org/
+          This app is not endorsed by OpenDua, Ihsan Labs, or the Human Development Fund.
+          EOF
+
       - name: Install compatible Capacitor 6 dependencies
         working-directory: source/rafiq-android
         run: |
