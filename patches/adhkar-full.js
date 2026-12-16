@@ -6,6 +6,9 @@
   let selected = 0;
   let activeButton = null;
   let progress = {};
+  let audioMap = {};
+  let activeAudio = null;
+  let playbackToken = 0;
   let navigationVersion = 0;
   const originalGo = window.go;
   if (typeof originalGo === "function") {
@@ -26,53 +29,27 @@
     .toLowerCase();
 
   async function stopReading() {
-    try {
-      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
-      if (plugin) await plugin.stop();
-    } catch (e) {}
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    playbackToken++;
+    if (activeAudio) { try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {} activeAudio = null; }
     if (activeButton) activeButton.textContent = "🔊 استماع";
     activeButton = null;
   }
-
-  async function speak(text, button) {
-    if (activeButton === button) {
-      await stopReading();
-      return;
-    }
+  async function speak(text, button, key) {
+    if (activeButton === button) { await stopReading(); return; }
     await stopReading();
-    activeButton = button;
-    button.textContent = "⏹ إيقاف";
-    try {
-      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
-      if (plugin) {
-        await plugin.speak({ text: text, lang: "ar-SA" });
-      } else if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        await new Promise((resolve, reject) => {
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = "ar-SA";
-          utterance.rate = 0.88;
-          utterance.onend = resolve;
-          utterance.onerror = reject;
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(utterance);
-        });
-      } else {
-        throw new Error("TTS_UNAVAILABLE");
-      }
-    } catch (e) {
-      const message = String(e && (e.message || e));
-      if (message.includes("LANG_MISSING") || message.includes("صوت اللغة العربية")) {
-        alert("صوت اللغة العربية غير مثبت. افتح إعدادات الهاتف ثم تحويل النص إلى كلام وثبّت بيانات اللغة العربية.");
-      } else {
-        alert("تعذّرت القراءة الصوتية. تحقق من تفعيل محرك تحويل النص إلى كلام وتثبيت صوت اللغة العربية.");
-      }
-    } finally {
-      if (activeButton === button) {
-        button.textContent = "🔊 استماع";
-        activeButton = null;
-      }
-    }
+    const files = audioMap[key];
+    if (!Array.isArray(files) || !files.length) { alert("لا يتوفر تسجيل مطابق لهذا الذكر بصوت محمد جمعة حاليًا."); return; }
+    activeButton = button; button.textContent = "⏹ إيقاف";
+    const token = playbackToken; let index = 0;
+    const playNext = () => {
+      if (token !== playbackToken || activeButton !== button) return;
+      if (index >= files.length) { button.textContent = "🔊 استماع"; activeButton = null; activeAudio = null; return; }
+      activeAudio = new Audio(files[index++]);
+      activeAudio.onended = playNext;
+      activeAudio.onerror = () => { if (token !== playbackToken) return; stopReading(); alert("تعذّر تشغيل التسجيل الصوتي. أعد المحاولة."); };
+      activeAudio.play().catch(() => { if (token !== playbackToken) return; stopReading(); alert("تعذّر تشغيل التسجيل الصوتي. أعد المحاولة."); });
+    };
+    playNext();
   }
 
   function saveProgress() {
@@ -107,7 +84,7 @@
     host.querySelectorAll("[data-speak]").forEach((button) => {
       button.addEventListener("click", () => {
         const item = items[Number(button.dataset.speak)];
-        if (item) speak(item.Text, button);
+        if (item) speak(item.Text, button, category.name + "|" + Number(button.dataset.speak));
       });
     });
     host.querySelectorAll("[data-count]").forEach((button) => {
@@ -179,6 +156,10 @@
           name: name,
           Adhkar: Array.isArray(value.Adhkar) ? value.Adhkar : []
         }));
+        try {
+          const mapResponse = await fetch("data/opendua-audio-map.json");
+          if (mapResponse.ok) audioMap = await mapResponse.json();
+        } catch (audioMapError) { audioMap = {}; }
       }
       if (requestVersion !== navigationVersion) return;
       selected = Math.min(selected, Math.max(0, categories.length - 1));
