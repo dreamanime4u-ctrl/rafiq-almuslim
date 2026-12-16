@@ -65,3 +65,98 @@ replace_once("www/index.html",
     '<script src="adhkar-full.js"></script>',
     '<script src="adhkar-full.js"></script><script src="hadith-full.js"></script>')
 print("Phase 1 and offline Hisn Al-Muslim data applied.")
+
+
+# Requested Quran, Hadith and silent-adhkar screen refinements.
+import re
+p = root / "www/index.html"
+s = p.read_text(encoding="utf-8")
+s = re.sub(r'function say\(i\)\{.*?\}\n(?=function adhkar\(\))', "", s, count=1, flags=re.S)
+new_adhkar = """function adhkar(){
+ const nav='<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px">'+AC.map(c=>'<button class="btn'+(ac==c[0]?'':' o')+'" style="white-space:nowrap" onclick="ac=\\''+c[0]+'\\';adhkar()">'+c[1]+'</button>').join('')+'</div>';
+ const cards=AZ.map(a=>a[2].split(',').includes(ac)?'<div class="card"><div class="a">'+a[0]+'</div><div class="mut" style="margin-top:8px">التكرار: '+a[1]+'</div></div>':'').join('');
+ $("#m").innerHTML=nav+cards;
+}
+function times()"""
+s, count = re.subn(r'function adhkar\(\)\{.*?\}\nfunction times\(\)', lambda m: new_adhkar, s, count=1, flags=re.S)
+if count != 1: raise SystemExit(f"Legacy adhkar screen not found exactly once: {count}")
+s = s.replace(",az=AZ.map(a=>0)", "")
+if "speechSynthesis" in s or "function say(i)" in s: raise SystemExit("Legacy adhkar audio code remains")
+p.write_text(s, encoding="utf-8")
+
+p = root / "www/mushaf.html"
+s = p.read_text(encoding="utf-8")
+header = '<div class="r"><button type="button" aria-label="القائمة" onclick="menu()">☰</button><button type="button" id="reciterLabel" onclick="menu()" style="flex:1">العفاسي</button><button type="button" aria-label="البحث" onclick="srch()">⌕</button></div>'
+s, count = re.subn(r'<div class="r"><button onclick="menu\(\)">☰</button><b>رفيق المسلم</b>.*?</div>\s*<div class="r" id="fontControls">.*?</div>', header, s, count=1, flags=re.S)
+if count != 1: raise SystemExit(f"Quran header did not match exactly once: {count}")
+s = s.replace('#top{background:var(--ui);color:#fff;padding:6px 10px}', '#top{background:var(--ui);color:#fff;padding:6px 10px;max-height:70px;overflow:hidden;transition:max-height .18s ease,padding .18s ease,opacity .18s ease;flex-shrink:0}')
+s = s.replace('#top b{font-size:15px;white-space:nowrap}', '#top b{font-size:15px;white-space:nowrap}\n#top.hide{max-height:0;padding-top:0;padding-bottom:0;opacity:0}\n#ft #fs:empty{display:none}')
+s = s.replace('text-align:justify;text-align-last:center;touch-action:pan-y', 'text-align:center;text-align-last:center;touch-action:pan-y')
+s = s.replace('$("#pb").textContent="⏸"', 'if($("#pb"))$("#pb").textContent="Ⅱ"')
+s = s.replace('function stopA(){on=false;aud.pause();$("#pb").textContent="▶";hl()}', 'function stopA(){on=false;aud.pause();if($("#pb"))$("#pb").textContent="▶";hl()}')
+s = s.replace("▶ تشغيل من هنا", "تشغيل من هنا")
+tick = chr(96)
+old_menu = 'function menu(){sheet(MI.map((m,i)=>'+tick+'<button class="it" onclick="MI[' + '$' + '{i}][1]()">' + '$' + '{m[0]}</button>'+tick+').join(""))}'
+new_menu = """function toggleQuranTheme(){th=th==="dark"?"light":"dark";LS("th",th);look();menu()}
+function menu(){
+ let panel='<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="b" id="pb">'+(on?'Ⅱ':'▶')+' التلاوة</button><select id="rc" style="flex:1;min-width:130px">';
+ panel+=RC.map((r,i)=>'<option value="'+i+'" '+(i==rec?'selected':'')+'>'+r[0]+'</option>').join('');
+ panel+='</select><button class="b" id="qShare">مشاركة</button></div>';
+ panel+='<div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px"><span>حجم الخط</span><button class="b" id="qFontMinus">A−</button><b id="fontSizeLabel">'+(LS("quranFontSize")||30)+'</b><button class="b" id="qFontReset">افتراضي</button><button class="b" id="qFontPlus">A+</button></div>';
+ panel+='<button class="b" id="qTheme" style="width:100%;margin-top:8px">'+(th=="dark"?"الوضع النهاري":"الوضع الليلي")+'</button></div>';
+ panel+=MI.filter(m=>m[0]!="الوضع الليلي").map(m=>'<button class="it" data-menu-index="'+MI.indexOf(m)+'">'+m[0]+'</button>').join('');
+ sheet(panel);
+ $("#pb").addEventListener("click",tog);
+ $("#rc").addEventListener("change",()=>{rec=+$("#rc").value;LS("rec",rec);$("#reciterLabel").textContent=RC[rec][0].split(" ").slice(-1)[0];if(on)start(ai)});
+ $("#qShare").addEventListener("click",shr);
+ $("#qFontMinus").addEventListener("click",()=>window.changeQuranFont(-2));
+ $("#qFontPlus").addEventListener("click",()=>window.changeQuranFont(2));
+ $("#qFontReset").addEventListener("click",()=>window.resetQuranFont());
+ $("#qTheme").addEventListener("click",toggleQuranTheme);
+ document.querySelectorAll("[data-menu-index]").forEach(b=>b.addEventListener("click",()=>MI[+b.dataset.menuIndex][1]()));
+}"""
+if s.count(old_menu) != 1: raise SystemExit(f"Quran menu did not match exactly once: {s.count(old_menu)}")
+s = s.replace(old_menu, new_menu, 1)
+s = re.sub(r'^\$\("#rc"\)\.innerHTML=.*\n', "", s, count=1, flags=re.M)
+s = s.replace('look();show();', 'if($("#reciterLabel"))$("#reciterLabel").textContent=RC[rec][0].split(" ").slice(-1)[0];\nlook();show();')
+p.write_text(s, encoding="utf-8")
+
+p = root / "www/mushaf-enhance.js"
+s = p.read_text(encoding="utf-8")
+s = s.replace('#top.hide,#ft.hide{display:none}', '#top.hide{max-height:0;padding-top:0;padding-bottom:0;opacity:0}')
+s = s.replace('text-align:justify;text-align-last:justify', 'text-align:center;text-align-last:center')
+s = s.replace('if(e)e.style.textAlignLast=(e.querySelector(".sh")||(D&&D.length<12))?"center":"justify"', 'if(e)e.style.textAlignLast="center"')
+start = s.index("function bars(){")
+end = s.index("const pgEl=", start)
+scroll_code = """function updateSurahFooter(){
+ const frame=$$("#pg .sh"), box=$$("#pg"), label=$$("#fs");
+ if(!label||!box)return;
+ const current=(D&&D[0])?"سورة "+NM[D[0].s-1]:"";
+ if(!frame){label.textContent=current;return;}
+ const r=frame.getBoundingClientRect(),p=box.getBoundingClientRect();
+ const visible=r.bottom>p.top+2&&r.top<p.bottom-2;
+ label.textContent=visible?"":current;
+}
+const _ft=ft;ft=function(){_ft();updateSurahFooter()};
+let lastScroll=0;
+const pgScroll=$$("#pg");
+pgScroll.addEventListener("scroll",()=>{
+ const now=pgScroll.scrollTop,diff=now-lastScroll;
+ if(Math.abs(diff)>7){
+  if(diff>0&&now>18) $$("#top").classList.add("hide");
+  else if(diff<0) $$("#top").classList.remove("hide");
+ }
+ lastScroll=now;updateSurahFooter();
+},{passive:true});
+const _ay=ay;
+"""
+s = s[:start] + scroll_code + s[end:]
+s = s.replace('pgEl.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".v"))return;bars()});', '')
+s = s.replace('$$("#top").classList.add("hide");$$("#ft").classList.add("hide");', '$$("#top").classList.remove("hide");updateSurahFooter();')
+s = s.replace('اضغط على الصفحة لإظهار القائمة، واضغط مطوّلاً على آية للتفسير', 'مرّر للأسفل لإخفاء الترويسة وللأعلى لإظهارها، واضغط مطوّلاً على آية للتفسير')
+p.write_text(s, encoding="utf-8")
+
+q = (root / "www/mushaf.html").read_text(encoding="utf-8")
+if "async function start(i)" not in q or "function stopA()" not in q: raise SystemExit("Quran playback functions missing")
+if "speechSynthesis" in (root / "www/index.html").read_text(encoding="utf-8"): raise SystemExit("Adhkar TTS remains in the app shell")
+print("Applied requested Quran and legacy adhkar UI changes.")
