@@ -105,7 +105,7 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 "https://opendua.org/v0.0.5/catalogue.json" -o www/data/opendua-catalogue.json
           curl -fL --retry 3 --retry-delay 2 "https://audio.opendua.org/hisn/v0.0.3/opendua-audio-hisn-v0.0.3.zip" -o /tmp/opendua-audio.zip
           unzip -q /tmp/opendua-audio.zip -d www/data/opendua
-          python patches/integrate-opendua-audio.py .
+          python ../../patches/integrate-opendua-audio.py .
           test -s www/data/opendua-audio-map.json
           test "$(find www/data/opendua -type f -name '*.mp3' | wc -l)" -eq 249
           cat > www/data/OPENDUA-AUDIO-CREDITS.txt <<'EOF'
