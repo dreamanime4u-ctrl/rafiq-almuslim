@@ -4,11 +4,6 @@
   let entries = null;
   let categories = [];
   let selected = 0;
-  let activeButton = null;
-  let progress = {};
-  let audioMap = {};
-  let activeAudio = null;
-  let playbackToken = 0;
   let navigationVersion = 0;
   const originalGo = window.go;
   if (typeof originalGo === "function") {
@@ -17,7 +12,6 @@
       return originalGo.apply(this, arguments);
     };
   }
-  try { progress = JSON.parse(localStorage.getItem("hisnProgress") || "{}") || {}; } catch (e) {}
 
   const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -27,34 +21,6 @@
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
     .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
     .toLowerCase();
-
-  async function stopReading() {
-    playbackToken++;
-    if (activeAudio) { try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {} activeAudio = null; }
-    if (activeButton) activeButton.textContent = "🔊 استماع";
-    activeButton = null;
-  }
-  async function speak(text, button, key) {
-    if (activeButton === button) { await stopReading(); return; }
-    await stopReading();
-    const files = audioMap[key];
-    if (!Array.isArray(files) || !files.length) { alert("لا يتوفر تسجيل مطابق لهذا الذكر بصوت محمد جمعة حاليًا."); return; }
-    activeButton = button; button.textContent = "⏹ إيقاف";
-    const token = playbackToken; let index = 0;
-    const playNext = () => {
-      if (token !== playbackToken || activeButton !== button) return;
-      if (index >= files.length) { button.textContent = "🔊 استماع"; activeButton = null; activeAudio = null; return; }
-      activeAudio = new Audio(files[index++]);
-      activeAudio.onended = playNext;
-      activeAudio.onerror = () => { if (token !== playbackToken) return; stopReading(); alert("تعذّر تشغيل التسجيل الصوتي. أعد المحاولة."); };
-      activeAudio.play().catch(() => { if (token !== playbackToken) return; stopReading(); alert("تعذّر تشغيل التسجيل الصوتي. أعد المحاولة."); });
-    };
-    playNext();
-  }
-
-  function saveProgress() {
-    try { localStorage.setItem("hisnProgress", JSON.stringify(progress)); } catch (e) {}
-  }
 
   function renderItems() {
     const host = $("#hisnItems");
@@ -66,48 +32,15 @@
       .filter(({ item }) => !query || norm(item.Text).includes(query) || norm(item.Reference).includes(query));
 
     host.innerHTML = filtered.length ? filtered.map(({ item, index }) => {
-      const key = category.name + "|" + index;
       const target = Math.max(1, Number(item.Count) || 1);
-      const current = Math.min(target, Math.max(0, Number(progress[key]) || 0));
       return `<article class="card" data-hisn-card="${index}">
         <div class="a" style="white-space:pre-wrap">${esc(item.Text)}</div>
-        <div class="mut" style="margin-top:8px">التكرار: ${target} · أنجزت: <span data-progress>${current}</span> / ${target}</div>
+        <div class="mut" style="margin-top:8px">التكرار: ${target}</div>
         <div class="mut" style="margin-top:6px;line-height:1.8">المرجع: ${esc(item.Reference || "غير مذكور في ملف المصدر")}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn o" type="button" data-speak="${index}">🔊 استماع</button>
-          <button class="btn" type="button" data-count="${index}">تسبيح</button>
-          <button class="btn o" type="button" data-reset="${index}">إعادة</button>
-        </div>
       </article>`;
     }).join("") : '<div class="card mut">لا توجد نتائج في هذا الباب.</div>';
 
-    host.querySelectorAll("[data-speak]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const item = items[Number(button.dataset.speak)];
-        if (item) speak(item.Text, button, category.name + "|" + Number(button.dataset.speak));
-      });
-    });
-    host.querySelectorAll("[data-count]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const index = Number(button.dataset.count);
-        const item = items[index];
-        const key = category.name + "|" + index;
-        const target = Math.max(1, Number(item.Count) || 1);
-        progress[key] = Math.min(target, (Number(progress[key]) || 0) + 1);
-        saveProgress();
-        const card = button.closest("[data-hisn-card]");
-        const value = card && card.querySelector("[data-progress]");
-        if (value) value.textContent = progress[key];
-      });
-    });
-    host.querySelectorAll("[data-reset]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const index = Number(button.dataset.reset);
-        delete progress[category.name + "|" + index];
-        saveProgress();
-        renderItems();
-      });
-    });
+
   }
 
   function renderShell() {
@@ -122,7 +55,6 @@
           <button class="btn o" id="hisnNext" type="button">التالي</button>
         </div>
         <input id="hisnSearch" type="text" placeholder="ابحث في نصوص الأذكار والمراجع" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit">
-        <button class="btn o" id="hisnStop" type="button">⏹ إيقاف القراءة</button>
       </div>
       <div id="hisnItems"></div>
       <div class="mut" style="padding:8px 4px;line-height:1.8">المصدر: كتاب حصن المسلم، سعيد بن علي بن وهف القحطاني. بيانات JSON: Abdellah Sellam، مستودع HisnElMuslim (MIT). يُعرض مرجع كل ذكر كما ورد في ملف المصدر.<br>حقوق الطبع محفوظة للمؤلف، ويجيز بيان الطبعة الأولى إعادة طبع الكتاب وتوزيعه مجاناً.</div>`;
@@ -139,7 +71,6 @@
       select.value = String(selected); renderItems();
     });
     $("#hisnSearch").addEventListener("input", renderItems);
-    $("#hisnStop").addEventListener("click", stopReading);
     renderItems();
   }
 
@@ -156,10 +87,6 @@
           name: name,
           Adhkar: Array.isArray(value.Adhkar) ? value.Adhkar : []
         }));
-        try {
-          const mapResponse = await fetch("data/opendua-audio-map.json");
-          if (mapResponse.ok) audioMap = await mapResponse.json();
-        } catch (audioMapError) { audioMap = {}; }
       }
       if (requestVersion !== navigationVersion) return;
       selected = Math.min(selected, Math.max(0, categories.length - 1));
