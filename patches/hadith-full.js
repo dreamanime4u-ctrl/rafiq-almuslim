@@ -88,16 +88,27 @@
         const ar = item.arabic || {};
         const benefits = Array.isArray(ar.benefits) ? ar.benefits : [];
         return `<article class="card">
-          <div class="mut" style="margin-bottom:8px">حديث رقم ${esc(item.id)} · ${esc(ar.title || "")}</div>
+          <div class="hadith-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <button class="btn o" type="button" onclick="go(0)">رجوع</button>
+            <strong>الحديث رقم ${esc(item.id)}</strong>
+          </div>
           <div class="a" style="white-space:pre-wrap">${esc(ar.body || "")}</div>
-          <div class="mut" style="margin-top:10px;line-height:1.8">التخريج: ${esc(ar.attribution || "غير مذكور")}</div>
-          <div class="mut" style="line-height:1.8">الدرجة كما وردت في المصدر: ${esc(ar.grade || "غير مذكورة")}</div>
-          <div class="mut" style="white-space:pre-wrap;line-height:1.8">المراجع: ${esc(ar.reference || "غير مذكورة")}</div>
-          <details style="margin-top:8px">
-            <summary class="btn o" style="display:inline-block;cursor:pointer">الشرح والفوائد</summary>
-            <div style="white-space:pre-wrap;line-height:1.9;margin-top:8px">${esc(ar.explanation || "لا يوجد شرح في سجل المصدر.")}</div>
-            ${benefits.length ? `<ul>${benefits.map((benefit) => `<li>${esc(benefit)}</li>`).join("")}</ul>` : ""}
-          </details>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+            <span style="border:1px solid var(--bd);border-radius:20px;padding:4px 10px;font-size:13px">المخرّج: ${esc(ar.attribution || "غير مذكور")}</span>
+            <span style="border:1px solid var(--bd);border-radius:20px;padding:4px 10px;font-size:13px">الدرجة: ${esc(ar.grade || "غير مذكورة")}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <details style="flex:1;min-width:145px">
+              <summary class="btn o" style="display:block;text-align:center;cursor:pointer">التخريج والمراجع</summary>
+              <div style="white-space:pre-wrap;line-height:1.9;margin-top:8px">${esc(ar.attribution || "غير مذكور")}
+${esc(ar.reference || "لا توجد مراجع إضافية في سجل المصدر.")}</div>
+            </details>
+            <details style="flex:1;min-width:145px">
+              <summary class="btn o" style="display:block;text-align:center;cursor:pointer">الشرح والفوائد</summary>
+              <div style="white-space:pre-wrap;line-height:1.9;margin-top:8px">${esc(ar.explanation || "لا يوجد شرح في سجل المصدر.")}</div>
+              ${benefits.length ? `<ul>${benefits.map((benefit) => `<li>${esc(benefit)}</li>`).join("")}</ul>` : ""}
+            </details>
+          </div>
           <div class="mut" style="margin-top:10px">المصدر: HadeethEnc.com · الإصدار ${esc(categoryTree.version)}</div>
         </article>`;
       }).join("") || '<div class="card mut">لا توجد نتائج. جرّب عبارة أخرى.</div>';
