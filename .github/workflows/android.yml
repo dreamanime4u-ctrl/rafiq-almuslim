@@ -1,4 +1,4 @@
-name: Build Rafiq Al-Muslim APK
+name: Build Rafiq Al-Muslim APK (Fajr shares selected Adhan)
 
 on:
   workflow_dispatch:
