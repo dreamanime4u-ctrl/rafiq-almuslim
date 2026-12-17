@@ -134,8 +134,7 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 "https://upload.wikimedia.org/wikipedia/commons/a/a9/Muslim_calling_to_prayer.ogg" -o android/app/src/main/res/raw/adhan3.ogg
           test "$(stat -c%s android/app/src/main/res/raw/adhan3.ogg)" -gt 700000
           file android/app/src/main/res/raw/adhan3.ogg | grep -Eqi 'Ogg|Vorbis'
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          ffmpeg -version >/dev/null
           curl -fL --retry 3 --retry-delay 2 "https://upload.wikimedia.org/wikipedia/commons/3/3d/Adhan_in_Istanbul.webm" -o /tmp/adhan4-source.webm
           ffmpeg -y -i /tmp/adhan4-source.webm -vn -ac 1 -ar 44100 -c:a libvorbis -q:a 4 android/app/src/main/res/raw/adhan4.ogg
           test "$(stat -c%s android/app/src/main/res/raw/adhan4.ogg)" -gt 50000
