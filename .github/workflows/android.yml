@@ -102,7 +102,7 @@ jobs:
       - name: Install compatible Capacitor 6 dependencies
         working-directory: source/rafiq-android
         run: |
-          npm install --save-exact @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/geolocation@6.1.0 @capacitor/haptics@6.0.0
+          npm install --save-exact @capacitor/core@6.2.1 @capacitor/app@6.0.2 @capacitor/android@6.2.1 @capacitor/geolocation@6.1.0 @capacitor/haptics@6.0.0
           npm install --save-dev --save-exact @capacitor/cli@6.2.1 @capacitor/assets@3.0.5
 
       - name: Add Android platform
@@ -149,6 +149,7 @@ jobs:
           node --check mushaf-enhance.js
           node --check adhkar-full.js
           node --check hadith-full.js
+          node --check back-navigation.js
 
       - name: Export extracted source for review
         uses: actions/upload-artifact@v4
