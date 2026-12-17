@@ -10,22 +10,6 @@ def replace_once(path, old, new):
         raise SystemExit(f'{path}: expected exactly one match, found {n}: {old[:100]!r}')
     p.write_text(s.replace(old, new, 1), encoding='utf-8')
 
-# Adhkar: remove repetition label and count from every item.
-p = root / 'www/adhkar-full.js'
-s = p.read_text(encoding='utf-8')
-old = '''      const target = Math.max(1, Number(item.Count) || 1);
-      return `<article class="card" data-hisn-card="${index}">
-        <div class="a" style="white-space:pre-wrap">${esc(item.Text)}</div>
-        <div class="mut" style="margin-top:8px">التكرار: ${target}</div>
-        <div class="mut" style="margin-top:6px;line-height:1.8">المرجع: ${esc(item.Reference || "غير مذكور في ملف المصدر")}</div>
-      </article>`;'''
-new = '''      return `<article class="card" data-hisn-card="${index}">
-        <div class="a" style="white-space:pre-wrap">${esc(item.Text)}</div>
-        <div class="mut" style="margin-top:6px;line-height:1.8">المرجع: ${esc(item.Reference || "غير مذكور في ملف المصدر")}</div>
-      </article>`;'''
-if s.count(old) != 1: raise SystemExit('adhkar repeat template not found exactly once')
-p.write_text(s.replace(old, new, 1), encoding='utf-8')
-
 # Hadith: stack both expanded sections vertically and give each the full width.
 p = root / 'www/hadith-full.js'
 s = p.read_text(encoding='utf-8')
@@ -227,5 +211,25 @@ s = s[:start] + qibla + s[end:]
 s = s.replace('more=function(){_more();const b=document.getElementById("sb");', 'more=function(){if(sub!=="b"&&window._qiblaHandle){try{window._qiblaHandle.remove()}catch(e){}window._qiblaHandle=null;const q=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.QiblaSensor;if(q)q.stop().catch(()=>{})}_more();const b=document.getElementById("sb");')
 p.write_text(s, encoding='utf-8')
 print('Applied location-aware native Qibla compass refinements.')
+
+
+# Quran screen: hide the app header and bottom navigation while the full mushaf is open.
+p = root / "www/index.html"
+s = p.read_text(encoding="utf-8")
+full_screen_css = """
+body.quran-fullscreen>header,body.quran-fullscreen>nav{display:none!important}
+body.quran-fullscreen>main#m{padding:0;overflow:hidden;position:relative}
+body.quran-fullscreen>main#m>iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+"""
+if "body.quran-fullscreen>header" not in s:
+    if "</style>" not in s: raise SystemExit("index.html style closing tag missing")
+    s = s.replace("</style>", full_screen_css + "\\n</style>", 1)
+old_go = 'function go(i){tab=i;[...$("#n").children].forEach((b,j)=>b.className=j==i?"on":"");[home,quran,adhkar,times,more][i]()}'
+new_go = 'function go(i){tab=i;document.body.classList.toggle("quran-fullscreen",i===1);[...$("#n").children].forEach((b,j)=>b.className=j==i?"on":"");[home,quran,adhkar,times,more][i]()}'
+if old_go in s:
+    s = s.replace(old_go, new_go, 1)
+elif new_go not in s:
+    raise SystemExit("Could not locate app tab navigation function")
+p.write_text(s, encoding="utf-8")
 
 # Trigger rebuild with the final workflow step enabled.
