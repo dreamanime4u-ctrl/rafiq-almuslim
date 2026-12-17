@@ -223,7 +223,7 @@ body.quran-fullscreen>main#m>iframe{position:absolute;inset:0;width:100%;height:
 """
 if "body.quran-fullscreen>header" not in s:
     if "</style>" not in s: raise SystemExit("index.html style closing tag missing")
-    s = s.replace("</style>", full_screen_css + "\\n</style>", 1)
+    s = s.replace("</style>", full_screen_css + "</style>", 1)
 old_go = 'function go(i){tab=i;[...$("#n").children].forEach((b,j)=>b.className=j==i?"on":"");[home,quran,adhkar,times,more][i]()}'
 new_go = 'function go(i){tab=i;document.body.classList.toggle("quran-fullscreen",i===1);[...$("#n").children].forEach((b,j)=>b.className=j==i?"on":"");[home,quran,adhkar,times,more][i]()}'
 if old_go in s:
