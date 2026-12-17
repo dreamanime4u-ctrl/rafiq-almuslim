@@ -291,3 +291,21 @@ p.write_text(s,encoding="utf-8")
 (root/"www/back-navigation.js").write_text('''(function(){const app=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!app||!app.addListener)return;app.addListener("backButton",({canGoBack})=>{if(document.body.classList.contains("quran-fullscreen")){window.go(0);return;}if(canGoBack)history.back();else app.exitApp();});})();\n''',encoding="utf-8")
 user_replace("www/index.html",'<script src="adhan.js"></script>','<script src="adhan.js"></script><script src="back-navigation.js"></script>')
 print("Applied home, Quran, Hadith and Adhkar refinements.")
+
+
+# Stabilize Quran page rendering: never keep a transformed/old page layer over the new page.
+p = root / "www/mushaf.html"
+s = p.read_text(encoding="utf-8")
+s = s.replace(
+    '.v.on{background:#F5DF91;color:#493A2D;box-shadow:0 0 0 2px rgba(245,223,145,.35);text-decoration:none}',
+    '.v.on{background:transparent;color:inherit;box-shadow:none;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}'
+)
+s = s.replace(
+    '#pg{transform-origin:center center;transition:transform .22s ease,opacity .22s ease;backface-visibility:hidden}#pg.turn-next{transform:perspective(900px) rotateY(-13deg);opacity:.35;transform-origin:left center}#pg.turn-prev{transform:perspective(900px) rotateY(13deg);opacity:.35;transform-origin:right center}#pg.turn-arrive{animation:quranPageArrive .24s ease both}@keyframes quranPageArrive{from{opacity:.45;transform:perspective(900px) rotateY(7deg)}to{opacity:1;transform:none}}',
+    '#pg{transform:none!important;opacity:1!important;transition:opacity .12s ease!important;backface-visibility:visible!important}#pg.turn-next,#pg.turn-prev{transform:none!important;opacity:1!important}#pg.turn-arrive{animation:quranPageFade .12s ease both}@keyframes quranPageFade{from{opacity:.72}to{opacity:1}}'
+)
+# Force stale page-turn classes to be cleared before rendering a new page.
+s=s.replace('page.classList.add(target>pg?"turn-next":"turn-prev");await new Promise(resolve=>setTimeout(resolve,190));pg=target;', 'page.classList.remove("turn-next","turn-prev","turn-arrive");pg=target;')
+s=s.replace('page.classList.remove("turn-next","turn-prev");page.classList.add("turn-arrive");setTimeout(()=>page.classList.remove("turn-arrive"),260)', 'page.classList.remove("turn-next","turn-prev","turn-arrive");page.style.opacity="1"')
+p.write_text(s, encoding="utf-8")
+print("Stabilized Quran page rendering and removed the yellow active-ayah block.")
