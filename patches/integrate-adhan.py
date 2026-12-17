@@ -41,9 +41,9 @@ subprocess.run([sys.executable, str(root / "native/patch_manifest.py"), str(mani
 # The build bundles one verified, freely redistributable CC0 adhan recording.
 replace_once("www/adhan.js",
     'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});',
-    'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});\nif(!["adhan1","adhan2","adhan3"].includes(cfg.voice))cfg.voice="adhan1";')
+    'cfg=Object.assign({on:false,voice:"adhan1",p:{0:true,2:true,3:true,4:true,5:true}},cfg||{});\nif(!["adhan1","adhan2","adhan3","adhan4"].includes(cfg.voice))cfg.voice="adhan1";')
 # Keep both licensed Adhan recordings selectable; do not collapse the choices to one.
-replace_once("www/adhan.js", '["adhan1","adhan2"]', '["adhan1","adhan2","adhan3"]')
+replace_once("www/adhan.js", '["adhan1","adhan2","adhan3"]', '["adhan1","adhan2","adhan3","adhan4"]')
 replace_once("www/enhance.js",
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>',
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>خط المصحف: Amiri Quran، The Amiri Project Authors، رخصة SIL OFL 1.1 (ملف الترخيص داخل التطبيق).<br>')
@@ -59,7 +59,9 @@ credits.write_text(
     "Adhan.ogg — recording by Aishatu98. Source: https://commons.wikimedia.org/wiki/File:Adhan.ogg "
     "Licence: Creative Commons CC0 1.0 Universal. Bundled unchanged as Android res/raw/adhan2.ogg.\\n"
     "Muslim calling to prayer.ogg — recording by Aishatu98. Source: https://commons.wikimedia.org/wiki/File:Muslim_calling_to_prayer.ogg "
-    "Licence: Creative Commons CC0 1.0 Universal. Bundled unchanged as Android res/raw/adhan3.ogg.\\n",
+    "Licence: Creative Commons CC0 1.0 Universal. Bundled unchanged as Android res/raw/adhan3.ogg.\\n"
+    "Adhan in Istanbul.webm — recording by Viceskeeni2. Source: https://commons.wikimedia.org/wiki/File:Adhan_in_Istanbul.webm "
+    "Licence: Creative Commons CC0 1.0 Universal. Audio track extracted for Android res/raw/adhan4.ogg.\\n",
     encoding="utf-8"
 )
 print("Native Adhan plugin integrated; source and licence credit prepared.")
