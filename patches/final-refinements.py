@@ -227,3 +227,5 @@ s = s[:start] + qibla + s[end:]
 s = s.replace('more=function(){_more();const b=document.getElementById("sb");', 'more=function(){if(sub!=="b"&&window._qiblaHandle){try{window._qiblaHandle.remove()}catch(e){}window._qiblaHandle=null;const q=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.QiblaSensor;if(q)q.stop().catch(()=>{})}_more();const b=document.getElementById("sb");')
 p.write_text(s, encoding='utf-8')
 print('Applied location-aware native Qibla compass refinements.')
+
+# Trigger rebuild with the final workflow step enabled.
