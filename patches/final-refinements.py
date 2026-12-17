@@ -288,6 +288,6 @@ s=s.replace('window.changeQuranFont=function(delta){quranFontSize=Math.max(18,Ma
 s=s.replace('window.resetQuranFont=function(){quranFontSize=30;LS("quranFontSize",quranFontSize);applyFontSize()};','window.resetQuranFont=function(){quranFontSize=30;LS("quranFontSize",quranFontSize);fit()};')
 p.write_text(s,encoding="utf-8")
 
-(root/"www/back-navigation.js").write_text('''(function(){const app=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!app||!app.addListener)return;app.addListener("backButton",({canGoBack})=>{if(document.body.classList.contains("quran-fullscreen")){window.go(0);return;}if(canGoBack)history.back();else app.exitApp();});})();\\n''',encoding="utf-8")
+(root/"www/back-navigation.js").write_text('''(function(){const app=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!app||!app.addListener)return;app.addListener("backButton",({canGoBack})=>{if(document.body.classList.contains("quran-fullscreen")){window.go(0);return;}if(canGoBack)history.back();else app.exitApp();});})();\n''',encoding="utf-8")
 user_replace("www/index.html",'<script src="adhan.js"></script>','<script src="adhan.js"></script><script src="back-navigation.js"></script>')
 print("Applied home, Quran, Hadith and Adhkar refinements.")
