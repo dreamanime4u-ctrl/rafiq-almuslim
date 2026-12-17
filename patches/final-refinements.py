@@ -233,3 +233,61 @@ elif new_go not in s:
 p.write_text(s, encoding="utf-8")
 
 # Trigger rebuild with the final workflow step enabled.
+
+
+# User-requested home, Quran page-fit/flip, Hadith search, Adhkar references and Android Back.
+def user_replace(path, old, new):
+    f=root/path; data=f.read_text(encoding="utf-8")
+    if data.count(old)!=1: raise SystemExit(path+": expected exactly one anchor")
+    f.write_text(data.replace(old,new,1),encoding="utf-8")
+
+user_replace("www/index.html",
+'''<div style="display:flex;gap:8px"><button class="btn" onclick="go(1)">القرآن</button><button class="btn o" onclick="go(2)">الأذكار</button><button class="btn o" onclick="go(3)">المواقيت</button></div>''',
+'''<div class="home-shortcuts"><button class="home-tile" onclick="go(1)"><span>📖</span><b>القرآن الكريم</b></button><button class="home-tile" onclick="go(2)"><span>📿</span><b>الأذكار</b></button><button class="home-tile" onclick="go(3)"><span>🕌</span><b>المواقيت</b></button></div>''')
+p=root/"www/index.html"; s=p.read_text(encoding="utf-8")
+s=s.replace("</style>",".home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0 14px}.home-tile{min-height:105px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--pri);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 13px Cairo}.home-tile span{font-size:27px}@media(max-width:350px){.home-tile{font-size:11px;min-height:90px}}\\n</style>",1)
+p.write_text(s,encoding="utf-8")
+
+user_replace("www/adhkar-full.js",
+'''<div class="mut" style="padding:8px 4px;line-height:1.8">المصدر: كتاب حصن المسلم، سعيد بن علي بن وهف القحطاني. بيانات JSON: Abdellah Sellam، مستودع HisnElMuslim (MIT). يُعرض مرجع كل ذكر كما ورد في ملف المصدر.<br>حقوق الطبع محفوظة للمؤلف، ويجيز بيان الطبعة الأولى إعادة طبع الكتاب وتوزيعه مجاناً.</div>''',
+'''<details class="mut" style="padding:8px 4px;line-height:1.8"><summary style="cursor:pointer;color:var(--pri);font-weight:700">المصادر</summary><div style="padding-top:8px">كتاب حصن المسلم، سعيد بن علي بن وهف القحطاني. بيانات JSON: Abdellah Sellam، مستودع HisnElMuslim (MIT). يُعرض مرجع كل ذكر كما ورد في ملف المصدر.<br>حقوق الطبع محفوظة للمؤلف، ويجيز بيان الطبعة الأولى إعادة طبع الكتاب وتوزيعه مجاناً.</div></details>''')
+
+user_replace("www/hadith-full.js",
+'''      return norm([
+        ar.title, ar.intro, ar.body, ar.attribution, ar.grade, ar.reference, ar.explanation
+      ].join(" ")).includes(needle);''',
+'''      const text = norm([ar.title, ar.body].join(" "));
+      const words = needle.split(/\\s+/).filter(Boolean);
+      return words.length > 0 && words.every(word => text.includes(word));''')
+p=root/"www/hadith-full.js"; s=p.read_text(encoding="utf-8")
+anchor='''    host.innerHTML ='''
+idx=s.index(anchor,s.index("function renderResults"))
+s=s[:idx]+'''    const seenMatn = new Set();
+    const uniqueFiltered = filtered.filter(({item}) => {
+      const matn = norm(item.arabic && item.arabic.body || "").replace(/[^\\\\p{L}\\\\p{N}]/gu,"");
+      if (!matn || seenMatn.has(matn)) return false;
+      seenMatn.add(matn); return true;
+    });
+'''+s[idx:]
+s=s.replace('filtered.length.toLocaleString("ar")','uniqueFiltered.length.toLocaleString("ar")')
+s=s.replace('filtered.slice(0, shown)','uniqueFiltered.slice(0, shown)')
+p.write_text(s,encoding="utf-8")
+
+p=root/"www/mushaf.html"; s=p.read_text(encoding="utf-8")
+if s.count("#pg{flex:1;overflow:auto;")!=1: raise SystemExit("Mushaf page CSS anchor missing")
+s=s.replace("#pg{flex:1;overflow:auto;","#pg{flex:1;min-height:0;overflow:hidden;",1)
+s=s.replace("</style>","#pg{transform-origin:center center;transition:transform .22s ease,opacity .22s ease;backface-visibility:hidden}#pg.turn-next{transform:perspective(900px) rotateY(-13deg);opacity:.35;transform-origin:left center}#pg.turn-prev{transform:perspective(900px) rotateY(13deg);opacity:.35;transform-origin:right center}#pg.turn-arrive{animation:quranPageArrive .24s ease both}@keyframes quranPageArrive{from{opacity:.45;transform:perspective(900px) rotateY(7deg)}to{opacity:1;transform:none}}\\n</style>",1)
+p.write_text(s,encoding="utf-8")
+user_replace("www/mushaf.html",
+'''async function go(n){stopA();pg=Math.max(1,Math.min(604,n));LS("last",pg);await show()}''',
+'''async function go(n){const target=Math.max(1,Math.min(604,n));if(target===pg)return;stopA();const page=$("#pg");page.classList.remove("turn-arrive","turn-next","turn-prev");page.classList.add(target>pg?"turn-next":"turn-prev");await new Promise(resolve=>setTimeout(resolve,190));pg=target;LS("last",pg);await show();page.classList.remove("turn-next","turn-prev");page.classList.add("turn-arrive");setTimeout(()=>page.classList.remove("turn-arrive"),260)}''')
+user_replace("www/mushaf-enhance.js",
+'''function fit(){applyFontSize();const e=$$("#pg");if(e)e.style.textAlignLast="center"}''',
+'''function fit(){const e=$$("#pg");if(!e)return;e.style.textAlignLast="center";e.style.overflow="hidden";let lo=11,hi=Math.max(14,Math.min(34,quranFontSize)),best=11;for(let i=0;i<12;i++){const mid=(lo+hi)/2;e.style.fontSize=mid+"px";e.style.lineHeight="1.58";if(e.scrollHeight<=e.clientHeight+2){best=mid;lo=mid}else hi=mid}e.style.fontSize=best+"px";e.style.lineHeight="1.58"}''')
+s=s.replace('window.changeQuranFont=function(delta){quranFontSize=Math.max(18,Math.min(42,quranFontSize+delta));LS("quranFontSize",quranFontSize);applyFontSize()};','window.changeQuranFont=function(delta){quranFontSize=Math.max(14,Math.min(42,quranFontSize+delta));LS("quranFontSize",quranFontSize);fit()};')
+s=s.replace('window.resetQuranFont=function(){quranFontSize=30;LS("quranFontSize",quranFontSize);applyFontSize()};','window.resetQuranFont=function(){quranFontSize=30;LS("quranFontSize",quranFontSize);fit()};')
+p.write_text(s,encoding="utf-8")
+
+(root/"www/back-navigation.js").write_text('''(function(){const app=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!app||!app.addListener)return;app.addListener("backButton",({canGoBack})=>{if(document.body.classList.contains("quran-fullscreen")){window.go(0);return;}if(canGoBack)history.back();else app.exitApp();});})();\\n''',encoding="utf-8")
+user_replace("www/index.html",'<script src="adhan.js"></script>','<script src="adhan.js"></script><script src="back-navigation.js"></script>')
+print("Applied home, Quran, Hadith and Adhkar refinements.")
