@@ -118,6 +118,9 @@ jobs:
       - name: Integrate native Arabic text-to-speech plugin
         run: python patches/integrate-tts.py source/rafiq-android
 
+      - name: Apply final Quran, Hadith, Adhkar, Adhan and Qibla refinements
+        run: python patches/final-refinements.py source/rafiq-android
+
       - name: Download and verify CC0 Adhan recording
         working-directory: source/rafiq-android
         run: |
