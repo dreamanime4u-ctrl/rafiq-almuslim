@@ -49,7 +49,7 @@ replace_once("www/enhance.js",
     'القرآن: نص المصحف عبر AlQuran Cloud (Islamic Network) · الصوت: Islamic Network CDN، وحقوق التسجيلات محفوظة للقرّاء.<br>خط المصحف: Amiri Quran، The Amiri Project Authors، رخصة SIL OFL 1.1 (ملف الترخيص داخل التطبيق).<br>')
 replace_once("www/enhance.js",
     'الأحاديث: مجموعة fawazahmed0/hadith-api (رخصة Unlicense) · المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>',
-    'الأحاديث: الموسوعة الحديثية HadeethEnc.com، الإصدار 1؛ النصوص معروضة كما وردت دون تعديل.<br>الأذكار: حصن المسلم، سعيد بن علي بن وهف القحطاني؛ بيانات Abdellah Sellam (MIT).<br>الأذان 1: Beautiful adhan، أداء Adam-synagda، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 2: Adhan.ogg، أداء Aishatu98، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 3: Muslim calling to prayer.ogg، أداء Aishatu98، Wikimedia Commons، ترخيص CC0 1.0.<br>المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>')
+    'الأحاديث: الموسوعة الحديثية HadeethEnc.com، الإصدار 1؛ النصوص معروضة كما وردت دون تعديل.<br>الأذكار: حصن المسلم، سعيد بن علي بن وهف القحطاني؛ بيانات Abdellah Sellam (MIT).<br>الأذان 1: Beautiful adhan، أداء Adam-synagda، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 2: Adhan.ogg، أداء Aishatu98، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 3: Muslim calling to prayer.ogg، أداء Aishatu98، Wikimedia Commons، ترخيص CC0 1.0.<br>الأذان 4: Adhan in Istanbul، أداء Viceskeeni2، Wikimedia Commons، ترخيص CC0 1.0.<br>المواقيت: حساب فلكي محلي (رابطة العالم الإسلامي).<br>')
 credits = root / "adhan-audio/CREDITS.txt"
 credits.write_text(
     "Beautiful adhan.ogg — recording by Adam-synagda, 29 April 2022. "
