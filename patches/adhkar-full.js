@@ -32,11 +32,12 @@
       .filter(({ item }) => !query || norm(item.Text).includes(query) || norm(item.Reference).includes(query));
 
     host.innerHTML = filtered.length ? filtered.map(({ item, index }) => {
-      const target = Math.max(1, Number(item.Count) || 1);
       return `<article class="card" data-hisn-card="${index}">
         <div class="a" style="white-space:pre-wrap">${esc(item.Text)}</div>
-        <div class="mut" style="margin-top:8px">التكرار: ${target}</div>
-        <div class="mut" style="margin-top:6px;line-height:1.8">المرجع: ${esc(item.Reference || "غير مذكور في ملف المصدر")}</div>
+        <details style="margin-top:8px">
+          <summary style="cursor:pointer;color:var(--pri);font-size:13px;font-weight:700">المرجع</summary>
+          <div class="mut" style="margin-top:6px;line-height:1.8">${esc(item.Reference || "غير مذكور في ملف المصدر")}</div>
+        </details>
       </article>`;
     }).join("") : '<div class="card mut">لا توجد نتائج في هذا الباب.</div>';
 
